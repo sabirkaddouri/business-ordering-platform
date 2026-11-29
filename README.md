@@ -30,7 +30,7 @@ A full-stack ordering and e-commerce platform for small businesses, with an admi
 - **Frontend:** HTML, CSS, Vanilla JavaScript
 - **Backend:** Node.js, Express.js
 - **Database:** PostgreSQL
-- **Hosting:** Railway (planned)
+- **Hosting:** Railway
 
 ## Getting Started
 
@@ -289,4 +289,113 @@ To test your SMTP settings without placing an order:
 
 ```bash
 npm run test-email
+```
+
+---
+
+## Deploy on Railway
+
+### 1. Create Project & Database
+1. Log in to [Railway](https://railway.app/) and click **New Project**.
+2. Choose **Deploy from GitHub repo** and select this repository.
+3. In the same project, click **+ New** → **Database** → **Add PostgreSQL**.
+4. In your web service settings:
+   - **Start Command:** `npm start` (uses `node server.js`)
+   - **Healthcheck Path:** `/health`
+
+### 2. Environment Variables
+Set these **before** the first start so the initial admin account is seeded cleanly:
+
+**Required:**
+```env
+NODE_ENV=production
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+JWT_SECRET=<paste-generated-secret>
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<strong-password-min-12-chars>
+SITE_URL=https://your-app.up.railway.app
+ALLOWED_ORIGINS=https://your-app.up.railway.app
+```
+
+Generate a strong `JWT_SECRET` (minimum 32 random characters):
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+> [!IMPORTANT]
+> `ADMIN_PASSWORD` must be set **before** the first boot, must be at least **12 characters**, and cannot be a common/weak password. Once the admin user is created in PostgreSQL, you can remove `ADMIN_PASSWORD` from Railway variables if desired.
+
+**Optional:**
+```env
+# Login rate limiting
+LOGIN_MAX_ATTEMPTS=5
+LOGIN_LOCKOUT_MINUTES=10
+
+# Order alerts via SMTP
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
+SMTP_FROM=orders@yourdomain.com
+OWNER_EMAIL=owner@yourdomain.com
+EMAIL_LANG=fr
+
+# Demo seeding (use ONLY for demo environments; leave false/unset for production)
+SEED_SAMPLE_DATA=false
+
+# Cloudinary image uploads
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# Order OTP verification
+ENFORCE_OTP=false
+```
+
+### 3. First Launch Checklist
+1. Open `https://your-app.up.railway.app` and verify the storefront loads.
+2. Open `/health` and confirm it returns `{"status":"ok"}`.
+3. Open `/admin` and log in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+4. Go to **Settings** and update shop name, phone, address, and description.
+5. Fill in [public/js/legal-config.js](public/js/legal-config.js) with the shop's legal details and deploy.
+6. Add categories and products in `/admin`.
+7. Place a test order on the storefront.
+8. Verify the order appears in `/admin` and check `OWNER_EMAIL` for the order alert email.
+
+### 4. Resetting the Admin Password on Railway
+Using the [Railway CLI](https://docs.railway.app/guides/cli):
+```bash
+railway link
+railway run -- npm run reset-admin-password
+```
+Or non-interactively:
+```bash
+railway run -- env ADMIN_USERNAME="admin" NEW_ADMIN_PASSWORD="YourNewStrongPassword123!" npm run reset-admin-password
+```
+
+---
+
+## Backups
+
+### Railway Automated Backups
+Railway PostgreSQL supports scheduled automated backups/snapshots from the **Postgres service → Backups** tab (available on Railway Pro plans). Enable daily backups before going live with client data.
+
+### Manual Dump & Restore (`pg_dump` / `psql`)
+Use the **public** PostgreSQL connection URL from Railway (**Postgres service → Connect → Public Network**):
+
+**Create a backup dump:**
+```bash
+pg_dump "postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>" -Fc -f backup-$(date +%F).dump
+```
+
+**Restore from a `.dump` file:**
+```bash
+pg_restore --clean --if-exists --no-owner --dbname="postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>" backup-YYYY-MM-DD.dump
+```
+
+**Plain SQL dump & restore alternative:**
+```bash
+pg_dump "postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>" > backup.sql
+psql "postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>" < backup.sql
 ```
