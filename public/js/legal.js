@@ -39,23 +39,48 @@
     }
   }
 
+  // ── Storage helpers ───────────────────────────────────────────────────────
+  function getSavedLang() {
+    try {
+      const saved = localStorage.getItem('sd_lang') || localStorage.getItem('lang');
+      if (saved && (store[saved] || ['fr', 'en', 'ar'].indexOf(saved) !== -1)) {
+        return saved;
+      }
+    } catch (e) {}
+    return DEFAULT_LANG;
+  }
+
+  function saveLang(lang) {
+    try {
+      localStorage.setItem('sd_lang', lang);
+    } catch (e) {}
+  }
+
   // ── Language switcher ─────────────────────────────────────────────────────
   function setLang(lang) {
-    document.documentElement.lang = lang;
-    localStorage.setItem('lang', lang);
+    const targetLang = (store[lang] || ['fr', 'en', 'ar'].indexOf(lang) !== -1) ? lang : DEFAULT_LANG;
+    document.documentElement.lang = targetLang;
+    saveLang(targetLang);
+    const switcher = document.getElementById('langSwitcher');
+    if (switcher && switcher.value !== targetLang) {
+      switcher.value = targetLang;
+    }
     applyI18n();
     // Re-run dynamic content after language change
     populateDynamic();
   }
 
-  const switcher = document.getElementById('langSwitcher');
-  if (switcher) {
-    const saved = localStorage.getItem('lang') || DEFAULT_LANG;
-    document.documentElement.lang = saved;
-    switcher.value = saved;
-    switcher.addEventListener('change', function () {
-      setLang(this.value);
-    });
+  // ── Page detection helper ─────────────────────────────────────────────────
+  function detectPageType() {
+    const pageAttr = (document.body && document.body.getAttribute('data-page')) || '';
+    if (pageAttr === 'privacy' || pageAttr === 'terms' || pageAttr === 'legal') {
+      return pageAttr;
+    }
+    const path = (window.location && window.location.pathname) || '';
+    if (path.indexOf('privacy') !== -1) return 'privacy';
+    if (path.indexOf('terms') !== -1) return 'terms';
+    if (path.indexOf('legal') !== -1) return 'legal';
+    return 'legal';
   }
 
   // ── Shared: populate shop name from settings & legal config ───────────────
@@ -108,7 +133,7 @@
     // ── Privacy: Data controller body ────────────────────────────────────────
     const controllerEl = document.getElementById('pControllerBody');
     if (controllerEl) {
-      const shopDisplay = s.siteName || '';
+      const shopDisplay = (s.siteName && s.siteName !== '[Shop Name]') ? s.siteName : '';
       const legalDisplay = (cfg.legalName && cfg.legalName.trim()) ? (' (' + cfg.legalName.trim() + ')') : '';
       const emailVal = (cfg.contactEmail && cfg.contactEmail.trim()) || s.orderEmail || '';
       const emailDisplay = emailVal ? t('legal.pControllerEmail', { email: emailVal }) : '';
@@ -136,14 +161,17 @@
     }
 
     // Shop name in nav + footer
-    const shopName = s.siteName || '';
+    const rawShopName = s.siteName || '';
+    const cleanShop = (rawShopName && typeof rawShopName === 'string' && rawShopName.trim() && rawShopName.trim() !== '[Shop Name]')
+      ? rawShopName.trim()
+      : '';
     document.querySelectorAll('#navShopName, #footerShopName').forEach(function (el) {
-      if (shopName) el.textContent = shopName;
+      el.textContent = cleanShop;
     });
 
     // shopNameLine under title
     const shopLine = document.getElementById('shopNameLine');
-    if (shopLine && shopName) shopLine.textContent = shopName;
+    if (shopLine) shopLine.textContent = cleanShop;
 
     // Contact email (privacy & terms)
     const emailEls = document.querySelectorAll('#contactEmail');
@@ -236,7 +264,7 @@
       }
 
       if (hasLegalConfig) {
-        setPubRow('pubShopRow', 'pubShopVal', s.siteName);
+        setPubRow('pubShopRow', 'pubShopVal', cleanShop);
         setPubRow('pubNameRow', 'pubNameVal', cfg.legalName);
         setPubRow('pubFormRow', 'pubFormVal', cfg.legalForm);
         setPubRow('pubCapitalRow', 'pubCapitalVal', cfg.capital);
@@ -283,16 +311,48 @@
       }
     }
 
-    // Page title (also set via data-i18n, but make sure <title> matches)
-    const isPrivacy = !!document.querySelector('[data-i18n="legal.privacyTitle"]');
-    const isTerms = !!document.querySelector('[data-i18n="legal.termsTitle"]');
-    const titleKey = isPrivacy ? 'legal.privacyTitle' : (isTerms ? 'legal.termsTitle' : 'legal.legalTitle');
+    // Page title (set document.title according to page type and current language)
+    const pageType = detectPageType();
+    const titleKey = pageType === 'privacy'
+      ? 'legal.privacyTitle'
+      : (pageType === 'terms' ? 'legal.termsTitle' : 'legal.legalTitle');
     const pageTitle = t(titleKey);
-    document.title = shopName ? (pageTitle + ' — ' + shopName) : pageTitle;
+    document.title = cleanShop ? (pageTitle + ' — ' + cleanShop) : pageTitle;
+
+    // Footer copyright (textContent only)
+    const year = new Date().getFullYear();
+    const rightsMap = {
+      fr: 'Tous droits réservés',
+      en: 'All rights reserved',
+      ar: 'جميع الحقوق محفوظة'
+    };
+    const currentLang = document.documentElement.lang || DEFAULT_LANG;
+    const rights = rightsMap[currentLang] || rightsMap.fr;
+    const footerText = cleanShop ? `© ${year} ${cleanShop} — ${rights}` : `© ${year} — ${rights}`;
+    document.querySelectorAll('[data-i18n="footer.copy"]').forEach(function (el) {
+      el.textContent = footerText;
+    });
   }
 
   // ── Init ──────────────────────────────────────────────────────────────────
+  const initialLang = getSavedLang();
+  document.documentElement.lang = initialLang;
+  if (initialLang === 'ar') {
+    document.documentElement.setAttribute('dir', 'rtl');
+  } else {
+    document.documentElement.setAttribute('dir', 'ltr');
+  }
+
+  const switcher = document.getElementById('langSwitcher');
+  if (switcher) {
+    switcher.value = initialLang;
+    switcher.addEventListener('change', function () {
+      setLang(this.value);
+    });
+  }
+
   applyI18n();
+  populateDynamic();
 
   // Fetch public settings
   fetch('/api/settings/public')

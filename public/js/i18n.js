@@ -1,3 +1,33 @@
+function getFooterCopy(lang) {
+  const year = new Date().getFullYear();
+  const settings = (typeof window !== 'undefined' && (window.shopSettings || window.__shopSettings)) || {};
+  let rawName = settings.siteName || '';
+  if (typeof rawName === 'string') {
+    rawName = rawName.trim();
+    if (rawName === '[Shop Name]') rawName = '';
+  } else {
+    rawName = '';
+  }
+
+  const rightsMap = {
+    fr: 'Tous droits réservés',
+    en: 'All rights reserved',
+    ar: 'جميع الحقوق محفوظة'
+  };
+  const rights = rightsMap[lang] || rightsMap.fr;
+
+  return rawName ? `© ${year} ${rawName} — ${rights}` : `© ${year} — ${rights}`;
+}
+
+function updateFooterCopyElements() {
+  if (typeof document === 'undefined') return;
+  const lang = document.documentElement.lang || (typeof currentLang !== 'undefined' ? currentLang : '') || 'fr';
+  const text = getFooterCopy(lang);
+  document.querySelectorAll('[data-i18n="footer.copy"]').forEach(function (el) {
+    el.textContent = text;
+  });
+}
+
 const i18n = {
   fr: {
     nav: { home: "Accueil", menu: "Boutique", about: "À Propos", contact: "Contact", admin: "Admin" },
@@ -38,7 +68,7 @@ const i18n = {
     },
     footer: {
       desc: "📸 @yourshop &nbsp;|&nbsp; 📞 +212 6 00 00 00 00<br>📍 Your Street, Your City",
-      copy: "© 2025 [Shop Name] — Tous droits réservés"
+      get copy() { return getFooterCopy('fr'); }
     },
     cart: {
       title: "🛒 Mon Panier",
@@ -212,7 +242,7 @@ const i18n = {
     },
     footer: {
       desc: "📸 @yourshop &nbsp;|&nbsp; 📞 +212 6 00 00 00 00<br>📍 Your Street, Your City",
-      copy: "© 2025 [Shop Name] — All rights reserved"
+      get copy() { return getFooterCopy('en'); }
     },
     cart: {
       title: "🛒 My Cart",
@@ -386,7 +416,7 @@ const i18n = {
     },
     footer: {
       desc: "📸 @yourshop &nbsp;|&nbsp; 📞 00 00 00 0 212+<br>📍 Your Street, Your City",
-      copy: "© 2025 [Shop Name] — جميع الحقوق محفوظة"
+      get copy() { return getFooterCopy('ar'); }
     },
     cart: {
       title: "🛒 سلة التسوق",
@@ -523,3 +553,45 @@ const i18n = {
   }
 };
 window.i18nStore = i18n;
+
+// Ensure footer copy updates reactively when shop settings are loaded or assigned
+if (typeof window !== 'undefined') {
+  let _shopSettings = window.shopSettings || {};
+  let _legalShopSettings = window.__shopSettings || {};
+
+  try {
+    Object.defineProperty(window, 'shopSettings', {
+      configurable: true,
+      enumerable: true,
+      get: function () {
+        return _shopSettings;
+      },
+      set: function (val) {
+        _shopSettings = val || {};
+        updateFooterCopyElements();
+      }
+    });
+  } catch (e) {}
+
+  try {
+    Object.defineProperty(window, '__shopSettings', {
+      configurable: true,
+      enumerable: true,
+      get: function () {
+        return _legalShopSettings;
+      },
+      set: function (val) {
+        _legalShopSettings = val || {};
+        updateFooterCopyElements();
+      }
+    });
+  } catch (e) {}
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateFooterCopyElements);
+    } else {
+      updateFooterCopyElements();
+    }
+  }
+}
