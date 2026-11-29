@@ -72,28 +72,44 @@ const i18n = {
     nav: { home: "Accueil", menu: "Boutique", about: "À Propos", contact: "Contact", admin: "Admin" },
     hero: {
       badge: "🌿 Sélection authentique",
-      title1: "La nature du Maroc,",
-      title2: "livrée chez vous",
-      subtitle: "Produits authentiques de haute qualité — sélectionnés pour vous avec le plus grand soin.",
+      title1: "Qualité & authenticité,",
+      title2: "livrées chez vous",
+      subtitle: "Une sélection soignée de produits authentiques — choisis avec exigence pour votre quotidien.",
       btnPrimary: "Découvrir la boutique",
       btnSecondary: "Notre Histoire",
-      s1: "Naturel",
+      s1: "Authentique",
       s2: "Qualité artisanale",
       s3: "Livraison partout au Maroc"
     },
     featured: { badge: "⭐ Coups de cœur", title: "Produits vedettes", subtitle: "Nos produits les plus appréciés, sélectionnés pour vous" },
-    menu: { badge: "🛒 Notre boutique", title: "Tous nos produits", subtitle: "Découvrez notre sélection de produits de qualité", all: "🍯 Tous les produits" },
+    menu: { badge: "🛒 Notre boutique", title: "Tous nos produits", subtitle: "Découvrez notre sélection de produits de qualité", all: "🛍️ Tous les produits" },
     empty: { title: "Aucun produit trouvé", subtitle: "Essayez une autre catégorie" },
     about: {
       badge: "🏠 Notre Histoire",
       title: "Notre Histoire",
       get desc() { return getAboutDesc('fr'); },
-      f1: "Naturel", f1desc: "Aucun additif, aucun colorant. La nature telle qu'elle est.",
+      f1: "Authenticité", f1desc: "Des articles soigneusement vérifiés pour leur qualité et leur finition.",
       f2: "Qualité", f2desc: "Des produits authentiques, sélectionnés avec attention.",
       f3: "Artisanal", f3desc: "Fabriqué selon des méthodes authentiques transmises avec passion.",
       f4: "Livré avec soin", f4desc: "Emballé avec attention pour arriver en parfait état chez vous.",
       boxTitle: "Directement chez vous",
       boxDesc: "Chaque produit est sélectionné avec le plus grand soin"
+    },
+    values: {
+      title: "Pourquoi nous choisir ?",
+      v1Title: "Qualité garantie",
+      v1Desc: "Des produits rigoureusement sélectionnés pour leur excellence et leur durabilité.",
+      v2Title: "Savoir-faire",
+      v2Desc: "Une attention particulière portée aux détails et aux finitions.",
+      v3Title: "Commande simple",
+      v3Desc: "Confirmation rapide et accompagnement personnalisé à chaque étape.",
+      v4Title: "Livré avec soin",
+      v4Desc: "Chaque commande est emballée avec attention pour arriver en parfait état."
+    },
+    promise: {
+      quote: "\"L'exigence de la qualité, directement chez vous\"",
+      stats: "Qualité garantie · Commande sécurisée · Livraison partout au Maroc",
+      cta: "Commander maintenant →"
     },
     contact: {
       badge: "📞 Contactez-nous",
@@ -111,7 +127,7 @@ const i18n = {
     },
     cart: {
       title: "🛒 Mon Panier",
-      empty: "Votre panier est vide. Découvrez nos produits naturels.",
+      empty: "Votre panier est vide. Découvrez notre sélection de produits.",
       total: "Sous-total :",
       shipping: "Livraison gratuite à Marrakech — livraison nationale disponible",
       btn: "Passer la commande",
@@ -246,28 +262,44 @@ const i18n = {
     nav: { home: "Home", menu: "Shop", about: "About", contact: "Contact", admin: "Admin" },
     hero: {
       badge: "🌿 Authentic selection",
-      title1: "Morocco's nature,",
+      title1: "Quality & authenticity,",
       title2: "delivered to you",
-      subtitle: "Authentic, high-quality products — carefully selected with love.",
+      subtitle: "A curated selection of authentic products — carefully chosen for your everyday life.",
       btnPrimary: "Discover the shop",
       btnSecondary: "Our Story",
-      s1: "100% Natural",
+      s1: "Authentic",
       s2: "Artisan quality",
       s3: "Delivery across Morocco"
     },
     featured: { badge: "⭐ Customer favorites", title: "Featured products", subtitle: "Our most appreciated products, selected for you" },
-    menu: { badge: "🛒 Our shop", title: "All products", subtitle: "Discover our selection of quality products", all: "🍯 All products" },
+    menu: { badge: "🛒 Our shop", title: "All products", subtitle: "Discover our selection of quality products", all: "🛍️ All products" },
     empty: { title: "No products found", subtitle: "Try a different category" },
     about: {
       badge: "🏠 Our Story",
       title: "Our Story",
       get desc() { return getAboutDesc('en'); },
-      f1: "Natural", f1desc: "No additives, no colorants. Nature as it is.",
+      f1: "Authenticity", f1desc: "Carefully checked items for lasting quality and craftsmanship.",
       f2: "Quality", f2desc: "Authentic products, selected with care.",
       f3: "Artisan", f3desc: "Made using authentic methods passed down with passion.",
       f4: "Delivered with care", f4desc: "Carefully packaged to arrive in perfect condition.",
       boxTitle: "Straight to your door",
       boxDesc: "Every product is carefully selected for you"
+    },
+    values: {
+      title: "Why choose us?",
+      v1Title: "Guaranteed quality",
+      v1Desc: "Products carefully selected for their excellence and durability.",
+      v2Title: "Craftsmanship",
+      v2Desc: "Special attention paid to every detail and finish.",
+      v3Title: "Easy ordering",
+      v3Desc: "Fast confirmation and personalized support at every step.",
+      v4Title: "Delivered with care",
+      v4Desc: "Every order is carefully packaged to arrive in perfect condition."
+    },
+    promise: {
+      quote: "\"Excellence in quality, straight to your door\"",
+      stats: "Guaranteed quality · Secure ordering · Delivery across Morocco",
+      cta: "Order now →"
     },
     contact: {
       badge: "📞 Contact us",
@@ -285,7 +317,7 @@ const i18n = {
     },
     cart: {
       title: "🛒 My Cart",
-      empty: "Your cart is empty. Discover our natural products.",
+      empty: "Your cart is empty. Discover our selection of products.",
       total: "Subtotal:",
       shipping: "Free delivery in Marrakech — nationwide delivery available",
       btn: "Place order",
@@ -420,28 +452,44 @@ const i18n = {
     nav: { home: "الرئيسية", menu: "المتجر", about: "من نحن", contact: "اتصل بنا", admin: "لوحة التحكم" },
     hero: {
       badge: "🌿 منتجات مختارة بعناية",
-      title1: "طبيعة المغرب،",
+      title1: "الجودة والأصالة،",
       title2: "توصيل إلى بابك",
-      subtitle: "منتجات أصلية عالية الجودة — مختارة لك بكل حب.",
+      subtitle: "تشكيلة مختارة من المنتجات الأصيلة — منتقاة بعناية لتلبية احتياجاتك اليومية.",
       btnPrimary: "اكتشف المتجر",
       btnSecondary: "قصتنا",
-      s1: "100% طبيعي",
+      s1: "أصلي 100%",
       s2: "جودة وحرفية",
       s3: "توصيل في جميع أنحاء المغرب"
     },
     featured: { badge: "⭐ الأكثر مبيعاً", title: "منتجات مميزة", subtitle: "أكثر منتجاتنا تقديراً، مختارة لك" },
-    menu: { badge: "🛒 متجرنا", title: "جميع المنتجات", subtitle: "اكتشف مجموعتنا المميزة من المنتجات عالية الجودة", all: "🍯 جميع المنتجات" },
+    menu: { badge: "🛒 متجرنا", title: "جميع المنتجات", subtitle: "اكتشف مجموعتنا المميزة من المنتجات عالية الجودة", all: "🛍️ جميع المنتجات" },
     empty: { title: "لا توجد منتجات", subtitle: "جرب فئة مختلفة" },
     about: {
       badge: "🏠 قصتنا",
       title: "قصتنا",
       get desc() { return getAboutDesc('ar'); },
-      f1: "طبيعي", f1desc: "بلا مضافات، بلا صبغات. الطبيعة كما هي.",
+      f1: "الأصالة", f1desc: "منتجات مختارة بعناية لضمان الجودة والإتقان في كل تفصيل.",
       f2: "جودة", f2desc: "منتجات أصلية، مختارة بعناية.",
       f3: "حرفي", f3desc: "مصنوع بأساليب أصيلة متوارثة بكل شغف.",
       f4: "توصيل بعناية", f4desc: "معبأ باهتمام ليصلك في أفضل حال.",
       boxTitle: "مباشرة إلى باب بيتك",
       boxDesc: "كل منتج مختار بعناية من أجلك"
+    },
+    values: {
+      title: "لماذا تختارنا؟",
+      v1Title: "جودة مضمونة",
+      v1Desc: "منتجات مختارة بدقة لضمان التميز والمتانة.",
+      v2Title: "حرفية وإتقان",
+      v2Desc: "اهتمام خاص بكل التفاصيل وجودة الصنع.",
+      v3Title: "طلب سهل وآمن",
+      v3Desc: "تأكيد سريع ومرافقة شخصية في كل خطوة.",
+      v4Title: "توصيل بعناية",
+      v4Desc: "يتم تغليف كل طلب بعناية ليصل إليك في أفضل حال."
+    },
+    promise: {
+      quote: "\"معايير الجودة والأصالة، مباشرة إلى باب بيتك\"",
+      stats: "جودة مضمونة · طلب آمن · توصيل في جميع أنحاء المغرب",
+      cta: "اطلب الآن ←"
     },
     contact: {
       badge: "📞 تواصل معنا",
@@ -459,7 +507,7 @@ const i18n = {
     },
     cart: {
       title: "🛒 سلة التسوق",
-      empty: "سلة التسوق فارغة. اكتشف منتجاتنا الطبيعية.",
+      empty: "سلة التسوق فارغة. اكتشف تشكيلتنا من المنتجات.",
       total: "المجموع الفرعي:",
       shipping: "توصيل مجاني في مراكش — التوصيل الوطني متاح",
       btn: "تأكيد الطلب",
