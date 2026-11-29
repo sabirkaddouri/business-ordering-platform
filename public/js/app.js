@@ -52,16 +52,22 @@ function setLanguage(lang) {
 }
 
 window.shopSettings = {};
+let shopSettingsPromise = null;
 
 async function loadShopSettings() {
-  try {
-    const res = await fetch(`${API}/api/settings/public`);
-    if (!res.ok) throw new Error();
-    window.shopSettings = await res.json();
-  } catch (err) {
-    window.shopSettings = {};
-  }
-  applyShopSettings();
+  if (shopSettingsPromise) return shopSettingsPromise;
+  shopSettingsPromise = (async () => {
+    try {
+      const res = await fetch(`${API}/api/settings/public`);
+      if (!res.ok) throw new Error();
+      window.shopSettings = await res.json();
+    } catch (err) {
+      window.shopSettings = {};
+    }
+    applyShopSettings();
+    return window.shopSettings;
+  })();
+  return shopSettingsPromise;
 }
 
 function applyShopSettings() {
@@ -92,13 +98,27 @@ function applyShopSettings() {
   }
   
   // 3. Shop description
-  const descVal = settings.description || "[Shop Name] est née d'un amour profond pour les produits du terroir marocain. Chaque produit est sélectionné avec soin — 100% naturel, sans additifs, fabriqué selon un savoir-faire artisanal transmis de génération en génération. Notre mission est simple : vous apporter la nature du Maroc, directement chez vous.";
-  
-  const heroSubEl = document.querySelector('.hero-subtitle');
-  if (heroSubEl) heroSubEl.textContent = descVal;
-  
-  const aboutDescEl = document.querySelector('[data-i18n="about.desc"]');
-  if (aboutDescEl) aboutDescEl.textContent = descVal;
+  const cleanShopName = (settings.siteName && typeof settings.siteName === 'string' && settings.siteName.trim() !== '[Shop Name]')
+    ? settings.siteName.trim()
+    : '';
+
+  if (settings.description && typeof settings.description === 'string' && settings.description.trim()) {
+    const descVal = settings.description.trim();
+    const heroSubEl = document.querySelector('.hero-subtitle');
+    if (heroSubEl) heroSubEl.textContent = descVal;
+    
+    const aboutDescEl = document.querySelector('[data-i18n="about.desc"]');
+    if (aboutDescEl) aboutDescEl.textContent = descVal;
+  } else {
+    const aboutDescEl = document.querySelector('[data-i18n="about.desc"]');
+    if (aboutDescEl) {
+      const lang = currentLang || document.documentElement.lang || 'fr';
+      const storeDesc = window.i18nStore?.[lang]?.about?.desc;
+      if (storeDesc) {
+        aboutDescEl.textContent = storeDesc;
+      }
+    }
+  }
   
   // 4. Payment Terms
   const paymentVal = settings.paymentTerms || "Paiement à la livraison — Marrakech uniquement";
@@ -114,11 +134,22 @@ function applyShopSettings() {
   const zoneNoticeEl = document.querySelector('[data-i18n="checkout.zoneNotice"]');
   if (zoneNoticeEl) zoneNoticeEl.textContent = settings.deliveryZones || "Prépayé — virement bancaire — Livraison nationale";
 
-  // 6. Site Name
-  const siteNameVal = settings.siteName || "[Shop Name]";
-  document.title = `${siteNameVal} — Produits du terroir marocain`;
+  // 6. Site Name & Home Title
+  if (!document.getElementById('productDetailPage')) {
+    if (cleanShopName) {
+      const desc = (settings.description && typeof settings.description === 'string') ? settings.description.trim() : '';
+      const cleanDesc = (desc && desc !== '[Shop Name]') ? desc : '';
+      const shortDesc = cleanDesc.length > 60 ? cleanDesc.slice(0, 60).trim() : cleanDesc;
+      document.title = shortDesc ? `${cleanShopName} — ${shortDesc}` : cleanShopName;
+    }
+    // If cleanShopName is empty, leave the server-rendered <title> as it is
+  }
+
   document.querySelectorAll('.logo-title').forEach(el => {
-    el.textContent = siteNameVal;
+    el.textContent = cleanShopName;
+  });
+  document.querySelectorAll('.logo-subtitle').forEach(el => {
+    el.textContent = '';
   });
 
   // 7. Social Links (Instagram)
@@ -937,12 +968,19 @@ async function loadProductDetail() {
   }
 
   try {
+    if (shopSettingsPromise) {
+      await shopSettingsPromise;
+    }
     const res = await fetch(`${API}/api/products/${id}`);
     if (!res.ok) throw new Error('Not found');
     const product = await res.json();
     
     // Update Page Meta
-    document.title = `${product.name} — [Shop Name]`;
+    const settings = window.shopSettings || {};
+    const shopName = (settings.siteName && typeof settings.siteName === 'string') ? settings.siteName.trim() : '';
+    const cleanShop = (shopName && shopName !== '[Shop Name]') ? shopName : '';
+
+    document.title = cleanShop ? `${product.name} — ${cleanShop}` : product.name;
     let metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', (product.description || '').substring(0, 150));
