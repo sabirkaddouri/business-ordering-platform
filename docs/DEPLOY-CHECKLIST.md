@@ -41,4 +41,4 @@ Use this one-page checklist when launching a new client storefront on Railway.
   - [ ] Confirm order alert email arrives at `OWNER_EMAIL` (if SMTP configured).
   - [ ] Delete/cancel the test order afterwards.
 - [ ] Enable **PostgreSQL Backups** in Railway (or schedule `pg_dump` backups).
-- [ ] Share `/admin` login credentials securely with the client (or rotate via `npm run reset-admin-password`).
+- [ ] Share `/admin` login credentials securely with the client (to rotate later on Railway, use `railway ssh -- npm run reset-admin-password` inside the web service, or pass the Postgres public `DATABASE_URL` for that single command only — never save the public URL in any file).

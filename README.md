@@ -364,22 +364,39 @@ ENFORCE_OTP=false
 8. Verify the order appears in `/admin` and check `OWNER_EMAIL` for the order alert email.
 
 ### 4. Resetting the Admin Password on Railway
-Using the [Railway CLI](https://docs.railway.app/guides/cli):
+Note that `railway run` executes on your local machine and receives Railway's internal `DATABASE_URL` (`postgres.railway.internal`), which is not reachable from outside Railway. Use one of these two options:
+
+**Option A — Run inside the Railway web service (recommended):**
+Open a shell inside the web service using the [Railway CLI](https://docs.railway.app/guides/cli):
 ```bash
 railway link
-railway run -- npm run reset-admin-password
+railway ssh -- npm run reset-admin-password
+```
+Or non-interactively inside the service:
+```bash
+railway ssh -- env ADMIN_USERNAME="admin" NEW_ADMIN_PASSWORD="YourNewStrongPassword123!" npm run reset-admin-password
+```
+
+**Option B — Run locally with the Postgres Public URL (one-off command):**
+Copy the **Public Network** connection string from **Postgres service → Connect → Public Network**, and pass it for that single command only:
+```bash
+DATABASE_URL="postgresql://<USER>:<PASSWORD>@<PUBLIC_HOST>:<PORT>/<DB_NAME>" npm run reset-admin-password
 ```
 Or non-interactively:
 ```bash
-railway run -- env ADMIN_USERNAME="admin" NEW_ADMIN_PASSWORD="YourNewStrongPassword123!" npm run reset-admin-password
+DATABASE_URL="postgresql://<USER>:<PASSWORD>@<PUBLIC_HOST>:<PORT>/<DB_NAME>" ADMIN_USERNAME="admin" NEW_ADMIN_PASSWORD="YourNewStrongPassword123!" npm run reset-admin-password
 ```
+
+> [!WARNING]
+> Do **not** save or commit the public `DATABASE_URL` in `.env` or any file in the repository.
 
 ---
 
 ## Backups
 
 ### Railway Automated Backups
-Railway PostgreSQL supports scheduled automated backups/snapshots from the **Postgres service → Backups** tab (available on Railway Pro plans). Enable daily backups before going live with client data.
+Railway PostgreSQL supports scheduled automated backups/snapshots from the **Postgres service → Backups** tab.
+Railway automated backups may require a paid plan — check your plan; the manual `pg_dump` below works on any plan.
 
 ### Manual Dump & Restore (`pg_dump` / `psql`)
 Use the **public** PostgreSQL connection URL from Railway (**Postgres service → Connect → Public Network**):
