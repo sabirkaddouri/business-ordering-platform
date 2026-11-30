@@ -264,10 +264,17 @@ async function loadProducts() {
 // --- Render ---
 function renderCategoryTabs() {
   const tabs = document.getElementById('categoryTabs');
-  const allLabel = (window.i18nStore?.[currentLang]?.menu?.all) || '🍯 Tous les produits';
-  let html = `<button class="cat-tab active" data-category="all"><span class="cat-icon">🍯</span> ${allLabel}</button>`;
+  if (!tabs) return;
+  if (!categories || categories.length === 0) {
+    tabs.innerHTML = '';
+    tabs.style.display = 'none';
+    return;
+  }
+  tabs.style.display = '';
+  const allLabel = (window.i18nStore?.[currentLang]?.menu?.all) || '🛍️ Tous les produits';
+  let html = `<button class="cat-tab active" data-category="all">${escapeHtml(allLabel)}</button>`;
   categories.forEach(cat => {
-    html += `<button class="cat-tab" data-category="${cat.name}"><span class="cat-icon">${cat.icon}</span> ${cat.name}</button>`;
+    html += `<button class="cat-tab" data-category="${escapeHtml(cat.name)}"><span class="cat-icon">${escapeHtml(cat.icon || '')}</span> ${escapeHtml(cat.name)}</button>`;
   });
   tabs.innerHTML = html;
 
@@ -317,7 +324,7 @@ function createProductCard(product) {
   const imgUrl = product.image && product.image.startsWith('http') ? product.image : `/images/${product.image}`;
   const imageContent = product.image && product.image !== 'default.jpg'
     ? `<img src="${imgUrl}" alt="${product.name}" loading="lazy">`
-    : `<span class="placeholder-emoji">${product.category_icon || '🍰'}</span>`;
+    : `<span class="placeholder-emoji">${product.category_icon || '🛍️'}</span>`;
 
   const isOutOfStock = product.trackStock && product.stock <= 0;
   let badges = '';
@@ -331,7 +338,7 @@ function createProductCard(product) {
         <div style="position:absolute; top:12px; left:12px; display:flex;">${badges}</div>
       </div>
       <div class="card-body">
-        <div class="card-category">${escapeHtml(product.category_icon || '')} ${escapeHtml(product.category_name || 'Sweet')}</div>
+        <div class="card-category">${escapeHtml(product.category_icon || '')} ${escapeHtml(product.category_name || (window.i18nStore?.[currentLang]?.nav?.menu || 'Boutique'))}</div>
         <h3 class="card-title">${escapeHtml(product.name)}</h3>
         <p class="card-desc">${escapeHtml(product.description || '')}</p>
         <div class="card-footer">
@@ -378,7 +385,7 @@ function addToCart(productId) {
       name: product.name,
       price: product.price,
       image: product.image,
-      category_icon: product.category_icon || '🍰',
+      category_icon: product.category_icon || '🛍️',
       quantity: 1
     });
   }
@@ -494,7 +501,7 @@ function updateCartUI() {
     const imgUrl = item.image && item.image.startsWith('http') ? item.image : `/images/${item.image}`;
     const imgContent = item.image && item.image !== 'default.jpg'
       ? `<img src="${imgUrl}" alt="${item.name}" loading="lazy">`
-      : item.category_icon || '🍰';
+      : item.category_icon || '🛍️';
     
     html += `
       <div class="cart-item">
@@ -839,16 +846,32 @@ function setupEventListeners() {
   });
 
   // Mobile menu
-  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-    document.querySelector('.nav-links').classList.toggle('active');
-  });
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.querySelector('.nav-links');
+  if (mobileMenuBtn && navLinks) {
+    const closeMenu = () => {
+      navLinks.classList.remove('active');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    };
 
-  // Close mobile menu on link click
-  document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      document.querySelector('.nav-links').classList.remove('active');
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = navLinks.classList.toggle('active');
+      mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
-  });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // Close mobile menu when tapping outside
+    document.addEventListener('click', (e) => {
+      if (navLinks.classList.contains('active') && !navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+        closeMenu();
+      }
+    });
+  }
 }
 
 // --- Navbar scroll ---
@@ -1010,11 +1033,19 @@ async function loadProductDetail() {
 }
 
 function renderProductDetailUI(product) {
+  const shopLabel = window.i18nStore?.[currentLang]?.nav?.menu || 'Boutique';
+
   // Breadcrumb
+  const bcCatWrap = document.getElementById('bcCatWrap');
   const bcCat = document.getElementById('bcCategory');
-  if (bcCat) {
-    bcCat.textContent = product.category_name || 'Boutique';
-    bcCat.href = `/?category=${encodeURIComponent(product.category_name || 'all')}`;
+  if (bcCat && bcCatWrap) {
+    if (product.category_name) {
+      bcCat.textContent = product.category_name;
+      bcCat.href = `/?category=${encodeURIComponent(product.category_name)}`;
+      bcCatWrap.style.display = 'inline';
+    } else {
+      bcCatWrap.style.display = 'none';
+    }
   }
   const bcProd = document.getElementById('bcProduct');
   if (bcProd) bcProd.textContent = product.name;
@@ -1027,15 +1058,19 @@ function renderProductDetailUI(product) {
   const pdImage = document.getElementById('pdImage');
   if (pdImage) {
     if (imgUrl) {
-      pdImage.innerHTML = `<img src="${imgUrl}" alt="${product.name}" style="width:100%; border-radius:12px; object-fit:cover; aspect-ratio: 1/1;">`;
+      pdImage.innerHTML = `<img src="${imgUrl}" alt="${escapeHtml(product.name)}" style="width:100%; border-radius:12px; object-fit:cover; aspect-ratio: 1/1;">`;
     } else {
-      pdImage.innerHTML = `<div class="card-image" style="aspect-ratio: 1/1; border-radius:12px; height:100%;"><span class="placeholder-emoji">${product.category_icon || '🍰'}</span></div>`;
+      pdImage.innerHTML = `<div class="card-image pd-image-placeholder"><span class="placeholder-emoji">${escapeHtml(product.category_icon || '🛍️')}</span></div>`;
     }
   }
 
   // Info
   if (document.getElementById('pdName')) document.getElementById('pdName').textContent = product.name;
-  if (document.getElementById('pdCategory')) document.getElementById('pdCategory').innerHTML = `${product.category_icon || ''} ${product.category_name || 'Boutique'}`;
+  if (document.getElementById('pdCategory')) {
+    document.getElementById('pdCategory').textContent = product.category_name
+      ? `${product.category_icon ? product.category_icon + ' ' : ''}${product.category_name}`
+      : shopLabel;
+  }
   
   if (product.featured && document.getElementById('pdFeatured')) {
     document.getElementById('pdFeatured').innerHTML = '<span class="card-badge" style="margin-bottom:12px; display:inline-block;">⭐ Coup de cœur</span>';
@@ -1113,7 +1148,7 @@ function renderProductDetailUI(product) {
             name: product.name,
             price: product.price, // if sizes were used, we'd pick the size price here
             image: product.image,
-            category_icon: product.category_icon || '🍰',
+            category_icon: product.category_icon || '🛍️',
             quantity: qty
           });
         }

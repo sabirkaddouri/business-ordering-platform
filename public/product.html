@@ -13,25 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    body { font-family: 'Cairo', sans-serif; }
-    
-    .nav-container { direction: ltr !important; }
-    .nav-logo { direction: ltr !important; text-align: left; }
-    .nav-links { direction: ltr !important; margin-left: 48px !important; margin-right: auto !important; gap: 32px !important; padding: 0 !important; }
-    .nav-link { text-align: center; }
-    .lang-switcher { 
-      padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; 
-      border: 1px solid var(--dark-border); background: var(--bg); color: var(--text); 
-      cursor: pointer; transition: 0.3s; margin-left: 16px; margin-right: 0; direction: ltr !important;
-    }
-    .cart-btn { margin-left: 16px !important; margin-right: 0 !important; }
-    
-    @media (max-width: 768px) {
-      .nav-links { right: 0; left: 0; transform: translateY(-100%); transition: var(--transition); }
-      html[dir="rtl"] .nav-links.active { direction: rtl !important; text-align: right; }
-      html[dir="ltr"] .nav-links.active, html[lang="fr"] .nav-links.active { direction: ltr !important; text-align: left; }
-      .nav-links.active { transform: translateY(0); margin-left: 0 !important; }
-    }
+    body { font-family: 'DM Sans', system-ui, sans-serif; }
+    html[lang="ar"] body, html[dir="rtl"] body { font-family: 'Cairo', system-ui, sans-serif; }
 
     /* Product Detail specific styles using existing variables */
     .breadcrumb {
@@ -43,8 +26,8 @@
     .pd-layout {
       display: flex; gap: 40px; margin-bottom: 40px;
     }
-    .pd-image-col { flex: 1; min-width: 300px; }
-    .pd-info-col { flex: 1; min-width: 300px; }
+    .pd-image-col { flex: 1; min-width: 0; }
+    .pd-info-col { flex: 1; min-width: 0; }
     
     .pd-title { font-size: 32px; font-weight: 700; color: var(--brown); margin-bottom: 8px; line-height: 1.2; }
     
@@ -93,20 +76,20 @@
         <a href="/#about" class="nav-link" data-i18n="nav.about">À Propos</a>
         <a href="/#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
       </div>
-      <div style="flex:1"></div>
-      <select id="langSwitcher" class="lang-switcher">
+      <div class="nav-spacer" style="flex:1"></div>
+      <select id="langSwitcher" class="lang-switcher" aria-label="Language">
         <option value="fr">FR</option>
         <option value="en">EN</option>
         <option value="ar">AR</option>
       </select>
-      <button class="cart-btn" id="cartToggle" aria-label="Mon Panier" style="margin-inline-start: 16px;">
+      <button class="cart-btn" id="cartToggle" aria-label="Mon Panier">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
         </svg>
         <span class="cart-count" id="cartCount">0</span>
       </button>
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" style="margin-inline-start: 16px;" onclick="document.querySelector('.nav-links').classList.toggle('active')">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -116,17 +99,17 @@
   <main style="padding-top: 100px; padding-bottom: 60px; min-height: 80vh;" id="productDetailPage">
     <div class="container" id="productDetailContainer">
       <div class="breadcrumb">
-        <a href="/">Accueil</a> &rsaquo; 
-        <a href="/#products">Boutique</a> &rsaquo; 
-        <a href="/" id="bcCategory">...</a> &rsaquo; 
-        <span id="bcProduct">...</span>
+        <a href="/" data-i18n="nav.home">Accueil</a> &rsaquo;
+        <a href="/#products" id="bcShop" data-i18n="nav.menu">Boutique</a>
+        <span id="bcCatWrap" style="display:none;"> &rsaquo; <a href="/" id="bcCategory"></a></span>
+        &rsaquo; <span id="bcProduct">...</span>
       </div>
       
       <div class="pd-layout">
         <!-- Left: Image -->
         <div class="pd-image-col" id="pdImage">
-          <div class="card-image" style="aspect-ratio: 1/1; border-radius:12px; height:100%;">
-            <span class="placeholder-emoji">⏳</span>
+          <div class="card-image pd-image-placeholder">
+            <span class="placeholder-emoji">🛍️</span>
           </div>
         </div>
         
