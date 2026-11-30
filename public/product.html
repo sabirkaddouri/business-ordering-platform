@@ -132,12 +132,12 @@
             <button class="qty-btn" onclick="const q=document.getElementById('pdQuantity'); if(parseInt(q.value)<parseInt(q.max))q.value++">+</button>
           </div>
           
-          <button class="btn btn-primary btn-full" id="pdAddBtn" style="padding: 16px; font-size: 16px;">Ajouter au panier</button>
+          <button class="btn btn-primary btn-full" id="pdAddBtn" data-i18n="product.addToCart" style="padding: 16px; font-size: 16px;">Ajouter au panier</button>
           
           <div class="trust-bar">
-            <div class="trust-item">✨ Qualité garantie</div>
-            <div class="trust-item">✅ Commande sécurisée</div>
-            <div class="trust-item">📦 Livraison partout au Maroc</div>
+            <div class="trust-item" data-i18n="product.trust1">✨ Qualité garantie</div>
+            <div class="trust-item" data-i18n="product.trust2">✅ Commande sécurisée</div>
+            <div class="trust-item" data-i18n="product.trust3">📦 Livraison partout au Maroc</div>
           </div>
         </div>
       </div>

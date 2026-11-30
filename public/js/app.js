@@ -1113,7 +1113,8 @@ function renderProductDetailUI(product) {
     if (stockWarning) stockWarning.innerHTML = '<span class="card-badge" style="background:#e53e3e; margin-bottom:16px; display:inline-block;">Rupture de stock</span>';
     if (addBtn) {
       addBtn.disabled = true;
-      addBtn.textContent = 'Indisponible';
+      addBtn.setAttribute('data-i18n', 'product.unavailable');
+      addBtn.textContent = window.i18nStore?.[currentLang]?.product?.unavailable || 'Indisponible';
       addBtn.style.opacity = '0.5';
       addBtn.style.cursor = 'not-allowed';
     }

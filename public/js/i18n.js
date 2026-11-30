@@ -134,6 +134,13 @@ const i18n = {
       storeClosed: "Boutique fermée",
       minOrder: "Min. commande: {min} MAD"
     },
+    product: {
+      addToCart: "Ajouter au panier",
+      unavailable: "Indisponible",
+      trust1: "✨ Qualité garantie",
+      trust2: "✅ Commande sécurisée",
+      trust3: "📦 Livraison partout au Maroc"
+    },
     checkout: {
       title: "📝 Finaliser ma commande",
       name: "Nom complet *",
@@ -324,6 +331,13 @@ const i18n = {
       storeClosed: "Store closed",
       minOrder: "Min. order: {min} MAD"
     },
+    product: {
+      addToCart: "Add to cart",
+      unavailable: "Unavailable",
+      trust1: "✨ Guaranteed quality",
+      trust2: "✅ Secure order",
+      trust3: "📦 Delivery across Morocco"
+    },
     checkout: {
       title: "📝 Complete my order",
       name: "Full Name *",
@@ -513,6 +527,13 @@ const i18n = {
       btn: "تأكيد الطلب",
       storeClosed: "المحل مغلق",
       minOrder: "الحد الأدنى للطلب: {min} د.م."
+    },
+    product: {
+      addToCart: "أضف إلى السلة",
+      unavailable: "غير متوفر",
+      trust1: "✨ جودة مضمونة",
+      trust2: "✅ طلب آمن",
+      trust3: "📦 توصيل في جميع أنحاء المغرب"
     },
     checkout: {
       title: "📝 إتمام طلبي",
