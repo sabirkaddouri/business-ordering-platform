@@ -698,12 +698,16 @@ function openCheckout() {
 
   const modal = document.getElementById('orderModal');
   modal.classList.add('active');
+  document.body.classList.add('order-modal-open');
   document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
 }
 
 function closeOrderModal() {
   document.getElementById('orderModal').classList.remove('active');
+  document.body.classList.remove('order-modal-open');
   document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
 }
 
 async function submitOrder(e) {
@@ -799,6 +803,13 @@ function setupEventListeners() {
   document.getElementById('checkoutBtn').addEventListener('click', openCheckout);
   document.getElementById('orderModalClose').addEventListener('click', closeOrderModal);
   document.getElementById('orderForm').addEventListener('submit', submitOrder);
+  document.getElementById('orderModal')?.addEventListener('focusin', (e) => {
+    if (e.target && e.target.matches('input, select, textarea')) {
+      setTimeout(() => {
+        e.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 150);
+    }
+  });
   
   const applyPromoBtn = document.getElementById('applyPromoBtn');
   if (applyPromoBtn) {
