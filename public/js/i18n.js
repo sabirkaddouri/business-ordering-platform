@@ -179,6 +179,7 @@ const i18n = {
       orderErr: "Échec de la commande",
       stockErr: "Stock insuffisant pour \"{name}\" (disponible : {available})",
       orderTryAgain: "Échec de la commande. Veuillez réessayer.",
+      orderTimeout: "Problème de connexion, votre commande n'a peut-être pas été envoyée. Veuillez réessayer ou nous contacter sur WhatsApp.",
       orderPrefix: "Commande n°",
       promoPh: "Code promo (optionnel)",
       promoApply: "Appliquer"
@@ -376,6 +377,7 @@ const i18n = {
       orderErr: "Failed to place order",
       stockErr: "Not enough stock for \"{name}\" (available: {available})",
       orderTryAgain: "Failed to place order. Try again.",
+      orderTimeout: "Connection problem, your order may not have been sent. Please try again or contact us on WhatsApp.",
       orderPrefix: "Order #",
       promoPh: "Promo code (optional)",
       promoApply: "Apply"
@@ -573,6 +575,7 @@ const i18n = {
       orderErr: "فشل إتمام الطلب",
       stockErr: "المخزون غير كافٍ لـ \"{name}\" (المتوفر: {available})",
       orderTryAgain: "فشل إتمام الطلب. يرجى المحاولة مرة أخرى.",
+      orderTimeout: "مشكلة في الاتصال، قد لا يكون طلبك قد أُرسل. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب.",
       orderPrefix: "طلب #",
       promoPh: "رمز الترقية (اختياري)",
       promoApply: "تطبيق"

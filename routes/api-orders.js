@@ -108,8 +108,32 @@ function createOrderRoutes(db) {
     }
   });
 
+  function maskIp(ip) {
+    if (!ip) return 'unknown';
+    const clean = String(ip).replace(/^::ffff:/, '');
+    if (clean.includes('.')) {
+      const parts = clean.split('.');
+      if (parts.length === 4) return `${parts[0]}.${parts[1]}.${parts[2]}.*`;
+    }
+    if (clean.includes(':')) {
+      const parts = clean.split(':').filter(Boolean);
+      return parts.slice(0, 3).join(':') + ':*';
+    }
+    return 'unknown';
+  }
+
   // POST /api/orders — place order (public)
   router.post('/', orderLimiter, validate({ body: createOrderSchema }), async (req, res) => {
+    const startMs = Date.now();
+    const itemCount = Array.isArray(req.body && req.body.items) ? req.body.items.length : 0;
+    console.log(`[order] start ip=${maskIp(req.ip)} items=${itemCount}`);
+
+    const failOrder = (status, payload, reason) => {
+      console.error(`[order] failed ${reason || (payload && payload.error) || status} ms=${Date.now() - startMs}`);
+      if (res.headersSent) return;
+      return res.status(status).json(payload);
+    };
+
     try {
       const { customer_name, customer_phone, customer_email, customer_address, customer_city, notes, items, otp, promoCode } = req.body;
 
@@ -121,23 +145,23 @@ function createOrderRoutes(db) {
       const notesClean = notes ? notes.trim() : '';
 
       if (!nameClean || !phoneClean || !addressClean) {
-        return res.status(400).json({ error: 'Name, phone, and address are required.' });
+        return failOrder(400, { error: 'Name, phone, and address are required.' });
       }
 
       if (emailClean && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailClean)) {
-        return res.status(400).json({ error: 'Invalid email address format.' });
+        return failOrder(400, { error: 'Invalid email address format.' });
       }
 
       // Validate OTP if required by environment or if OTP code is supplied
       if (process.env.ENFORCE_OTP === 'true' || otp !== undefined) {
         const stored = otpStore.get(phoneClean);
         if (!stored || stored.code !== otp || Date.now() > stored.expires) {
-          return res.status(400).json({ error: 'Invalid or expired verification code.' });
+          return failOrder(400, { error: 'Invalid or expired verification code.' });
         }
       }
 
       if (!items || !Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: 'At least one item is required.' });
+        return failOrder(400, { error: 'At least one item is required.' });
       }
 
       // Validate all items and calculate subtotal
@@ -147,7 +171,7 @@ function createOrderRoutes(db) {
       for (const item of items) {
         const product = await db.get('SELECT * FROM products WHERE id = ? AND available = 1', [parseInt(item.product_id)]);
         if (!product) {
-          return res.status(400).json({ error: `Product not found or unavailable: ID ${item.product_id}` });
+          return failOrder(400, { error: `Product not found or unavailable: ID ${item.product_id}` });
         }
         const qty = parseInt(item.quantity) || 1;
         subtotal += product.price * qty;
@@ -167,13 +191,13 @@ function createOrderRoutes(db) {
       const storeOpenVal = pick(settingsRow, 'storeOpen');
       if (storeOpenVal !== undefined && Number(storeOpenVal) === 0) {
         const closedMsg = (pick(settingsRow, 'storeClosedMessage') || '').trim();
-        return res.status(400).json({ error: closedMsg || 'The store is currently closed.' });
+        return failOrder(400, { error: closedMsg || 'The store is currently closed.' });
       }
 
       // 2. Minimum Order check
       const minOrder = Number(pick(settingsRow, 'minOrderAmount', 0)) || 0;
       if (minOrder > 0 && subtotal < minOrder) {
-        return res.status(400).json({ error: `Minimum order amount is ${minOrder} MAD.` });
+        return failOrder(400, { error: `Minimum order amount is ${minOrder} MAD.` });
       }
 
       // 3. Delivery Fee & Free Delivery Threshold
@@ -287,7 +311,10 @@ function createOrderRoutes(db) {
       });
 
       otpStore.delete(phoneClean);
-      res.status(201).json(createdOrder);
+      console.log(`[order] created id=${createdOrder.id} total=${createdOrder.total} ms=${Date.now() - startMs}`);
+      if (!res.headersSent) {
+        res.status(201).json(createdOrder);
+      }
 
       // Fire-and-forget email alert to shop owner (never block or roll back order)
       try {
@@ -305,8 +332,12 @@ function createOrderRoutes(db) {
         console.error('Order email alert failed:', err && err.message ? err.message : 'Unknown error');
       }
     } catch (err) {
+      const ms = Date.now() - startMs;
+      const errMsg = err && err.message ? err.message : 'Unknown error';
+      console.error(`[order] failed ${errMsg} ms=${ms}`);
+      if (res.headersSent) return;
       if (err.status === 409 && err.stockPayload) {
-        return res.status(409).json(err.stockPayload);
+        return failOrder(409, err.stockPayload);
       }
       console.error(err);
       res.status(500).json({ error: 'Server error.' });

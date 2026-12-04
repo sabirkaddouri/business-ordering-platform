@@ -6,7 +6,16 @@ let helperInstance = null;
 
 async function initDatabase() {
   dbPool = new Pool({
-    connectionString: process.env.DATABASE_URL
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 8000,
+    idleTimeoutMillis: 30000,
+    max: 10,
+    statement_timeout: 10000,
+    query_timeout: 10000
+  });
+
+  dbPool.on('error', (err) => {
+    console.error('Unexpected PostgreSQL pool error:', err && err.message ? err.message : err);
   });
   
   const DbHelper = require('./helper');

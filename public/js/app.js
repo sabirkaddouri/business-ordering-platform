@@ -714,8 +714,11 @@ function closeOrderModal() {
   document.documentElement.style.overflow = '';
 }
 
+let isSubmittingOrder = false;
+
 async function submitOrder(e) {
   e.preventDefault();
+  if (isSubmittingOrder) return;
 
   const form = e.target;
   const btn = form.querySelector('button[type="submit"]');
@@ -724,8 +727,12 @@ async function submitOrder(e) {
   if (!customer_phone) return showToast(window.i18nStore[currentLang].js.phoneReq);
 
   // Place Order Flow
+  isSubmittingOrder = true;
   btn.disabled = true;
   btn.textContent = window.i18nStore[currentLang].js.placingOrder;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
 
   // Use the value from the hidden input set by the dropdown
   const finalCity = form.customer_city ? form.customer_city.value.trim() : '';
@@ -748,8 +755,10 @@ async function submitOrder(e) {
     const res = await fetch(`${API}/api/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderData)
+      body: JSON.stringify(orderData),
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
 
     if (!res.ok) {
       const err = await res.json();
@@ -792,8 +801,15 @@ async function submitOrder(e) {
     document.getElementById('successModal').classList.add('active');
     form.reset();
   } catch (err) {
-    showToast(err.message || window.i18nStore[currentLang].js.orderTryAgain);
+    const jsStrings = window.i18nStore?.[currentLang]?.js || {};
+    if (err && (err.name === 'AbortError' || err.name === 'TypeError' || err instanceof TypeError)) {
+      showToast(jsStrings.orderTimeout || 'Connection problem, your order may not have been sent. Please try again or contact us on WhatsApp.');
+    } else {
+      showToast((err && err.message) || jsStrings.orderTryAgain);
+    }
   } finally {
+    clearTimeout(timeoutId);
+    isSubmittingOrder = false;
     btn.disabled = false;
     btn.textContent = window.i18nStore[currentLang].checkout.btn;
   }

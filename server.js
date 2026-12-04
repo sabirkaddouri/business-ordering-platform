@@ -342,15 +342,43 @@ async function start() {
   });
   app.use('/api/', generalApiLimiter);
 
-  // Health check endpoint
+  // Health check endpoint (no DB dependency for Railway startup probe)
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  // Database health check endpoint (3s timeout)
+  app.get('/health/db', async (req, res) => {
+    let timer;
+    try {
+      await Promise.race([
+        db.get('SELECT 1'),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('DB health check timeout')), 3000);
+        })
+      ]);
+      clearTimeout(timer);
+      res.json({ status: 'ok' });
+    } catch (err) {
+      clearTimeout(timer);
+      console.error('Health DB check failed:', err && err.message ? err.message : err);
+      res.status(503).json({ status: 'error' });
+    }
   });
 
   // API Routes
   app.use('/api/auth', createAuthRoutes(db));
   app.use('/api/products', createProductRoutes(db));
-  app.use('/api/orders', createOrderRoutes(db));
+  app.use('/api/orders', (req, res, next) => {
+    const timer = setTimeout(() => {
+      if (!res.headersSent) {
+        res.status(503).json({ error: 'Server is busy, please try again.' });
+      }
+    }, 20000);
+    res.on('finish', () => clearTimeout(timer));
+    res.on('close', () => clearTimeout(timer));
+    next();
+  }, createOrderRoutes(db));
   app.use('/api/settings', createSettingsRoutes(db));
   app.use('/api/analytics', createAnalyticsRoutes(db));
   app.use('/api/promotions', createPromotionRoutes(db));
