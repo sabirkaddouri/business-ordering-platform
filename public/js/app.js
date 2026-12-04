@@ -636,7 +636,7 @@ function renderOrderSummary() {
     </div>`;
   });
 
-  const subtotalLabel = store.cart?.total || 'Total';
+  const totalLabel = store.cart?.total || 'Total';
   const deliveryLabel = { fr:'Livraison', en:'Delivery', ar:'التوصيل' }[currentLang] || 'Livraison';
   const taxLabel = { fr:'TVA', en:'Tax', ar:'الضريبة' }[currentLang] || 'TVA';
   const discountLabel = { fr:'Remise', en:'Discount', ar:'خصم' }[currentLang] || 'Remise';
@@ -675,7 +675,7 @@ function renderOrderSummary() {
   }
   totalsHtml += `
     <div class="order-summary-total" style="display:flex; justify-content:space-between; font-weight:bold; margin-top:10px; padding-top:10px; border-top:1px solid var(--sand);">
-      <span>${subtotalLabel}</span>
+      <span>${totalLabel}</span>
       <span>${totals.total.toFixed(2)} MAD</span>
     </div>
   `;

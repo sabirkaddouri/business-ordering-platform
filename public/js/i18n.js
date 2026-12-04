@@ -128,7 +128,7 @@ const i18n = {
     cart: {
       title: "🛒 Mon Panier",
       empty: "Votre panier est vide. Découvrez notre sélection de produits.",
-      total: "Sous-total :",
+      total: "Total :",
       shipping: "Livraison gratuite à Marrakech — livraison nationale disponible",
       btn: "Passer la commande",
       storeClosed: "Boutique fermée",
@@ -325,7 +325,7 @@ const i18n = {
     cart: {
       title: "🛒 My Cart",
       empty: "Your cart is empty. Discover our selection of products.",
-      total: "Subtotal:",
+      total: "Total:",
       shipping: "Free delivery in Marrakech — nationwide delivery available",
       btn: "Place order",
       storeClosed: "Store closed",
@@ -522,7 +522,7 @@ const i18n = {
     cart: {
       title: "🛒 سلة التسوق",
       empty: "سلة التسوق فارغة. اكتشف تشكيلتنا من المنتجات.",
-      total: "المجموع الفرعي:",
+      total: "المجموع :",
       shipping: "توصيل مجاني في مراكش — التوصيل الوطني متاح",
       btn: "تأكيد الطلب",
       storeClosed: "المحل مغلق",
