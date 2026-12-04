@@ -478,7 +478,6 @@ function updateCartUI() {
   const count = document.getElementById('cartCount');
   const itemsContainer = document.getElementById('cartItems');
   const footer = document.getElementById('cartFooter');
-  const totalEl = document.getElementById('cartTotal');
   const emptyEl = document.getElementById('cartEmpty');
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -533,58 +532,63 @@ function updateCartUI() {
   const taxLabel = { fr:'TVA', en:'Tax', ar:'الضريبة' }[currentLang] || 'TVA';
   const discountLabel = { fr:'Remise', en:'Discount', ar:'خصم' }[currentLang] || 'Remise';
   const freeLabel = { fr:'Gratuite', en:'Free', ar:'مجاني' }[currentLang] || 'Gratuite';
-  const totalLabel = { fr:'Total', en:'Total', ar:'الإجمالي' }[currentLang] || 'Total';
+  const totalLabel = store.cart?.total || ({ fr:'Total :', en:'Total:', ar:'المجموع :' }[currentLang] || 'Total :');
   
   let totalsHtml = `
-    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-      <span style="color:var(--text-light)">${subtotalRowLabel}</span>
-      <span>${totals.subtotal.toFixed(2)} MAD</span>
+    <div class="cart-totals-row">
+      <span class="cart-totals-label">${subtotalRowLabel}</span>
+      <span class="cart-totals-value">${totals.subtotal.toFixed(2)} MAD</span>
     </div>
   `;
   
   if (totals.discount > 0 && activePromo) {
     totalsHtml += `
-      <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-        <span style="color:var(--text-light)">${discountLabel} (${activePromo.code})</span>
-        <span style="color:#22c55e;">-${totals.discount.toFixed(2)} MAD</span>
+      <div class="cart-totals-row">
+        <span class="cart-totals-label">${discountLabel} (${escapeHtml(activePromo.code)})</span>
+        <span class="cart-totals-value cart-totals-discount">-${totals.discount.toFixed(2)} MAD</span>
       </div>
     `;
   }
   
   if (settings.deliveryFee > 0) {
     totalsHtml += `
-      <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-        <span style="color:var(--text-light)">${deliveryLabel}</span>
-        <span>${totals.deliveryFee === 0 ? freeLabel : totals.deliveryFee.toFixed(2) + ' MAD'}</span>
+      <div class="cart-totals-row">
+        <span class="cart-totals-label">${deliveryLabel}</span>
+        <span class="cart-totals-value">${totals.deliveryFee === 0 ? freeLabel : totals.deliveryFee.toFixed(2) + ' MAD'}</span>
       </div>
     `;
   }
   
   if (settings.taxEnabled && settings.taxRate > 0) {
     totalsHtml += `
-      <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-        <span style="color:var(--text-light)">${taxLabel} (${settings.taxRate}%)</span>
-        <span>${totals.tax.toFixed(2)} MAD</span>
+      <div class="cart-totals-row">
+        <span class="cart-totals-label">${taxLabel} (${settings.taxRate}%)</span>
+        <span class="cart-totals-value">${totals.tax.toFixed(2)} MAD</span>
       </div>
     `;
   }
   
   totalsHtml += `
-    <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:10px; padding-top:10px; border-top:1px solid var(--sand);">
-      <span>${totalLabel}</span>
-      <span id="cartTotal">${totals.total.toFixed(2)} MAD</span>
+    <div class="cart-totals-row cart-totals-final">
+      <span class="cart-totals-label">${totalLabel}</span>
+      <span class="cart-totals-value" id="cartTotal">${totals.total.toFixed(2)} MAD</span>
     </div>
   `;
   
-  // Create or replace totals container
+  // Ensure a single totals container and single #cartTotal
   let tc = document.getElementById('cartTotalsContainer');
+  const legacyRow = footer.querySelector('.cart-total');
   if (!tc) {
     tc = document.createElement('div');
     tc.id = 'cartTotalsContainer';
-    tc.style.marginBottom = '15px';
-    tc.style.fontSize = '14px';
-    totalEl.parentNode.insertBefore(tc, totalEl);
-    totalEl.style.display = 'none'; // hide old total element
+    tc.className = 'cart-totals';
+    if (legacyRow) {
+      legacyRow.replaceWith(tc);
+    } else {
+      footer.prepend(tc);
+    }
+  } else if (legacyRow) {
+    legacyRow.remove();
   }
   tc.innerHTML = totalsHtml;
 
